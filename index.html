@@ -579,5 +579,20 @@ ver 01
             });
         };
     </script>
+    <script>
+(function () {
+  var caja = document.createElement('div');
+  caja.setAttribute('role', 'alert');
+  caja.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;padding:14px;background:#ffd700;color:#222;font:bold 15px Arial,sans-serif;text-align:center';
+  caja.textContent = '📡 Sin internet. Revisa tu señal y vuelve a intentar.';
+  function revisar() {
+    caja.style.display = navigator.onLine ? 'none' : 'block';
+  }
+  document.body.appendChild(caja);
+  window.addEventListener('online', revisar);
+  window.addEventListener('offline', revisar);
+  revisar();
+})();
+      </script>
 </body>
 </html>

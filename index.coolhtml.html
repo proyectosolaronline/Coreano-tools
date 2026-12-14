@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>🤖 Traductor IA</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{font-family:Arial,sans-serif;background:#1a1a2e;color:#fff}
+[hidden]{display:none!important}
+main{height:100vh;height:100dvh;max-width:500px;margin:0 auto;padding:14px 14px 112px;display:flex;flex-direction:column;gap:10px;justify-content:center}
+h1{font-size:24px;text-align:center}
+#subtitle{color:#ccc;text-align:center;font-size:15px}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1;min-width:0}
+select,button,textarea{font:16px Arial,sans-serif;color:#fff;border-radius:12px;border:1px solid #333;background:#0f3460;min-height:48px;padding:10px}
+button{cursor:pointer;border:0;background:#533483}
+.row>.swap{flex:0 0 52px}
+.pri{background:linear-gradient(135deg,#e94560,#533483);font-weight:bold;font-size:19px;min-height:58px}
+.red{background:#e94560}
+.gris{background:transparent;border:1px solid #555;color:#ccc}
+.escuchando{background:#f00}
+#status{color:#aaa;font-size:13px;text-align:center;min-height:16px}
+.pop{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.75);display:flex;align-items:flex-start;justify-content:center;padding:6vh 14px 14px}
+.caja{width:100%;max-width:472px;max-height:88vh;max-height:88dvh;overflow:auto;background:#16213e;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.caja h2{font-size:18px;text-align:center}
+textarea{width:100%;height:22vh;resize:none;font-size:18px}
+#resultado{background:#0f3460;border-radius:12px;padding:14px;color:#ffd700;font-size:22px;line-height:1.35;max-height:28vh;overflow:auto;white-space:pre-wrap;word-wrap:break-word}
+#original{color:#aaa;font-size:13px;font-style:italic;max-height:8vh;overflow:auto}
+#qrCode{width:170px;height:170px;background:#fff;padding:6px;border-radius:8px;align-self:center}
+#qrUrl{color:#aaa;font-size:11px;text-align:center;word-break:break-all}
+#alerta{position:fixed;top:0;left:0;right:0;z-index:99999;padding:12px;background:#ffd700;color:#222;font-weight:bold;text-align:center}
+#btnMaya{position:fixed;left:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:9000;width:104px;height:92px;animation:pulsoMaya 1.4s ease-in-out infinite}
+@keyframes pulsoMaya{0%,100%{transform:scale(1);filter:drop-shadow(0 0 2px rgba(255,122,0,.6))}50%{transform:scale(1.06);filter:drop-shadow(0 0 10px rgba(255,122,0,1))}}
+/* ===== Diseño ===== */
+body{font-family:system-ui,'Segoe UI',Roboto,sans-serif;background:radial-gradient(circle at 15% 0%,#4b2a86 0,transparent 55%),radial-gradient(circle at 100% 35%,#8a2458 0,transparent 50%),#0d0f24}
+select,button,textarea{font-family:inherit}
+button{transition:transform .12s}button:active{transform:scale(.97)}
+h1{font-size:30px;font-weight:800;letter-spacing:-.5px}
+#subtitle{align-self:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);border-radius:99px;padding:6px 16px;font-size:14px;color:#fff}
+.idiomas{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:8px;margin-top:6px}
+select{background:#1d2044;border-color:rgba(255,255,255,.1)}
+.row>.swap{flex:0 0 48px;border-radius:50%;background:linear-gradient(135deg,#ff5f7e,#7b4dff);font-size:20px}
+.acciones{display:flex;gap:12px}
+.acciones button{flex:1;height:128px;border-radius:24px;font-size:17px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;box-shadow:0 12px 26px rgba(0,0,0,.35)}
+.acciones span{font-size:40px;line-height:1}
+#escribir{background:linear-gradient(145deg,#7b4dff,#4527a0)}
+#hablar{background:linear-gradient(145deg,#ff6b81,#c2185b)}
+#hablar.escuchando{animation:latido 1s infinite}
+@keyframes latido{50%{box-shadow:0 0 0 10px rgba(255,107,129,.3)}}
+#compartir{border-radius:99px;border-color:rgba(255,255,255,.18)}
+.pop{background:rgba(6,7,20,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.caja{background:linear-gradient(160deg,#222654,#141736);border:1px solid rgba(255,255,255,.14);border-radius:26px;box-shadow:0 20px 50px rgba(0,0,0,.55);animation:entra .22s ease-out}
+@keyframes entra{from{opacity:0;transform:translateY(16px) scale(.97)}}
+textarea,#resultado{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:16px}
+textarea:focus{outline:2px solid #7b4dff}
+.red{background:linear-gradient(135deg,#ff5f7e,#d6336c)}
+.pri{background:linear-gradient(135deg,#ff5f7e,#7b4dff)}
+#btnMaya{animation:none;opacity:0;visibility:hidden;transform:translateY(30px) scale(.6);transition:opacity .35s,transform .35s,visibility .35s}
+#btnMaya.ver{opacity:1;visibility:visible;transform:none;animation:pulsoMaya 1s ease-in-out .35s infinite}
+</style>
+</head>
+<body>
+<div id="alerta" role="alert" hidden></div>
+<main>
+<h1>🤖 Traductor IA</h1>
+<p id="subtitle"></p>
+<div class="row idiomas">
+<select id="sourceLang" aria-label="Idioma de origen"><option value="es">🇲🇽 Español</option>
+                <option value="en">🇺🇸 English</option>
+                <option value="de">🇩🇪 Deutsch</option>
+                <option value="ko">🇰🇷 한국어</option>
+                <option value="zh-CN">🇨🇳 中文</option>
+                <option value="ja">🇯🇵 日本語</option>
+                <option value="fr">🇫🇷 Français</option>
+                <option value="it">🇮🇹 Italiano</option>
+                <option value="pt">🇧🇷 Português</option>
+                <option value="hi">🇮🇳 हिन्दी</option></select>
+<button class="swap" id="swap" type="button" aria-label="Intercambiar idiomas">⇄</button>
+<select id="targetLang" aria-label="Idioma de destino"><option value="ko">🇰🇷 한국어</option>
+                <option value="es">🇲🇽 Español</option>
+                <option value="en">🇺🇸 English</option>
+                <option value="de">🇩🇪 Deutsch</option>
+                <option value="zh-CN">🇨🇳 中文</option>
+                <option value="ja">🇯🇵 日本語</option>
+                <option value="fr">🇫🇷 Français</option>
+                <option value="it">🇮🇹 Italiano</option>
+                <option value="pt">🇧🇷 Português</option>
+                <option value="hi">🇮🇳 हिन्दी</option></select>
+</div>
+<div class="acciones">
+<button id="escribir" type="button"><span>⌨️</span>Escribir</button>
+<button id="hablar" type="button"><span>🎤</span><b id="hablarTexto">Hablar</b></button>
+</div>
+<button class="gris" id="compartir" type="button">📱 Comparte esta página</button>
+<p id="status">✅ Listo para traducir</p>
+</main>
+
+<div class="pop" id="popTexto" hidden><div class="caja" role="dialog" aria-label="Texto a traducir">
+<h2>Tu texto</h2>
+<textarea id="textInput" maxlength="500" placeholder="Escribe texto aquí..."></textarea>
+<button class="pri" id="traducir" type="button">➤ Traducir</button>
+<div class="row"><button id="mic" type="button">🎤 Hablar</button><button class="gris cerrar" type="button">Cerrar</button></div>
+</div></div>
+
+<div class="pop" id="popResultado" hidden><div class="caja" role="dialog" aria-label="Traducción">
+<h2 id="titulo"></h2>
+<div id="resultado"></div>
+<p id="original"></p>
+<div class="row"><button class="red" id="escuchar" type="button">🔊 Escuchar</button><button class="red" id="copiar" type="button">📋 Copiar</button></div>
+<div class="row"><button id="editar" type="button">✏️ Editar texto</button><button class="gris cerrar" type="button">Cerrar</button></div>
+</div></div>
+
+<div class="pop" id="popQr" hidden><div class="caja" role="dialog" aria-label="Compartir">
+<h2>📱 Comparte esta página</h2>
+<img id="qrCode" alt="Código QR"><p id="qrUrl"></p>
+<button class="gris cerrar" type="button">Cerrar</button>
+</div></div>
+
+<a id="btnMaya" href="https://proyectosolaronline.github.io/cenotes-artesanias-gastronomia-y-arqueologia-maya-yucatan/" aria-label="Visita Directorio Emprendedores Maya">
+<svg viewBox="0 0 150 132" width="104" height="92">
+<path d="M75 12 L138 120 L12 120 Z" fill="#FF7A00" stroke="#FF7A00" stroke-width="22" stroke-linejoin="round"/>
+<g font-family="Arial,sans-serif" font-weight="bold" fill="#111" text-anchor="middle">
+<text x="75" y="44" font-size="22">!</text>
+<text x="75" y="66" font-size="13">Visita</text>
+<text x="75" y="83" font-size="13">Directorio</text>
+<text x="75" y="101" font-size="13">Emprendedores</text>
+<text x="75" y="120" font-size="16">Maya</text>
+</g>
+</svg>
+</a>
+<script>
+const $ = id => document.getElementById(id);
+const SIN_INTERNET = '📡 Sin internet. Revisa tu señal y vuelve a intentar.';
+let recognition = null, idiomaResultado = 'ko', turno = 0;
+
+const estado = m => $('status').textContent = m;
+function alerta(m) { $('alerta').textContent = m; $('alerta').hidden = !m; }
+window.addEventListener('offline', () => alerta(SIN_INTERNET));
+window.addEventListener('online', () => alerta(''));
+if (!navigator.onLine) alerta(SIN_INTERNET);
+
+const nombre = id => $(id).options[$(id).selectedIndex].text;
+function subtitulo() { $('subtitle').textContent = nombre('sourceLang') + ' → ' + nombre('targetLang'); }
+function abrir(id) {
+    document.querySelectorAll('.pop').forEach(p => p.hidden = p.id !== id);
+}
+function cerrar() {
+    turno++;
+    if (recognition) recognition.abort();
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    $('traducir').disabled = false;
+    $('traducir').textContent = '➤ Traducir';
+    abrir('');
+}
+
+async function traducir() {
+    const text = $('textInput').value.trim();
+    if (!text) { $('textInput').focus(); return; }
+    if (!navigator.onLine) { alerta(SIN_INTERNET); return; }
+    alerta('');
+    const t = ++turno, destino = $('targetLang').value;
+    const titulo = nombre('sourceLang') + ' → ' + nombre('targetLang');
+    $('traducir').disabled = true;
+    $('traducir').textContent = '⏳ Traduciendo...';
+    try {
+        const r = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${$('sourceLang').value}|${destino}`);
+        const data = await r.json();
+        if (t !== turno) return;
+        if (Number(data.responseStatus || 200) !== 200 || !data.responseData.translatedText) throw new Error('sin traducción');
+        idiomaResultado = destino;
+        $('titulo').textContent = titulo;
+        $('resultado').textContent = data.responseData.translatedText;
+        $('original').textContent = 'Original: ' + text;
+        abrir('popResultado');
+    } catch (e) {
+        if (t !== turno) return;
+        alerta('⚠️ No se pudo traducir. Revisa tu internet e intenta de nuevo.');
+        setTimeout(() => alerta(navigator.onLine ? '' : SIN_INTERNET), 4000);
+    }
+    $('traducir').disabled = false;
+    $('traducir').textContent = '➤ Traducir';
+}
+
+function hablar() {
+    const Voz = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!Voz) { alert('Usa Chrome o Edge para el micrófono'); return; }
+    if (recognition) { recognition.stop(); return; }
+    recognition = new Voz();
+    recognition.lang = $('sourceLang').value;
+    const fin = () => {
+        recognition = null;
+        $('mic').textContent = '🎤 Hablar';
+        $('hablarTexto').textContent = 'Hablar';
+        $('hablar').classList.remove('escuchando');
+        $('mic').classList.remove('escuchando');
+    };
+    recognition.onresult = e => {
+        $('textInput').value = e.results[0][0].transcript;
+        estado('✅ Texto capturado');
+        abrir('popTexto');
+    };
+    recognition.onerror = e => {
+        const m = e.error === 'not-allowed' ? '⚠️ Permiso de micrófono denegado' : e.error === 'no-speech' ? '⚠️ No se detectó voz' : '⚠️ Error: ' + e.error;
+        estado(m);
+        if (e.error !== 'aborted') alert(m);
+    };
+    recognition.onend = fin;
+    recognition.start();
+    $('mic').textContent = '🔴 Escuchando...';
+    $('hablarTexto').textContent = 'Escuchando...';
+    $('hablar').classList.add('escuchando');
+    $('mic').classList.add('escuchando');
+}
+
+async function copiar() {
+    const text = $('resultado').textContent;
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; }
+    catch (e) {
+        const area = document.createElement('textarea');
+        area.value = text;
+        document.body.appendChild(area);
+        area.select();
+        ok = document.execCommand('copy');
+        area.remove();
+    }
+    $('copiar').textContent = ok ? '✅ Copiado' : '⚠️ No se copió';
+    setTimeout(() => $('copiar').textContent = '📋 Copiar', 2000);
+}
+
+$('escuchar').onclick = () => {
+    if (!('speechSynthesis' in window)) { alert('Tu navegador no soporta voz'); return; }
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance($('resultado').textContent);
+    u.lang = idiomaResultado;
+    u.rate = 0.9;
+    speechSynthesis.speak(u);
+};
+$('copiar').onclick = copiar;
+$('traducir').onclick = traducir;
+$('mic').onclick = $('hablar').onclick = hablar;
+$('escribir').onclick = () => { $('textInput').value = ''; abrir('popTexto'); $('textInput').focus(); };
+$('editar').onclick = () => abrir('popTexto');
+$('compartir').onclick = () => {
+    const url = location.href;
+    $('qrCode').src = 'https://api.qrserver.com/v1/create-qr-code/?size=170x170&data=' + encodeURIComponent(url);
+    $('qrUrl').textContent = url;
+    abrir('popQr');
+};
+document.querySelectorAll('.cerrar').forEach(b => b.onclick = cerrar);
+$('sourceLang').onchange = $('targetLang').onchange = subtitulo;
+$('swap').onclick = () => {
+    const t = $('sourceLang').value;
+    $('sourceLang').value = $('targetLang').value;
+    $('targetLang').value = t;
+    subtitulo();
+};
+subtitulo();
+
+// Triángulo: aparece cada 30 segundos y se queda 3
+setInterval(() => {
+    $('btnMaya').classList.add('ver');
+    setTimeout(() => $('btnMaya').classList.remove('ver'), 3000);
+}, 30000);
+</script>
+</body>
+</html>
